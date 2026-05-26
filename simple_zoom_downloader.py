@@ -50,7 +50,7 @@ from core import (
 
 
 def construir_comando_yt_dlp(
-    url: str, tipo: str, nombre_salida: str, config: Dict[str, Any]
+    url: str, tipo: str, nombre_salida: str, config: Dict[str, Any], cookies: Optional[str] = None
 ) -> tuple:
     """
     Construir comando de yt-dlp segun el tipo de descarga.
@@ -68,6 +68,8 @@ def construir_comando_yt_dlp(
     video_config = config.get("video", {})
     transcript_config = config.get("transcripcion", {})
 
+    cookies_args = ["--cookies", cookies] if cookies else []
+
     if tipo == "video":
         ruta_salida = str(
             Path(dirs["directorio_base"]) / dirs["video"] / f"{nombre_salida}.mp4"
@@ -75,6 +77,7 @@ def construir_comando_yt_dlp(
         cmd = [
             "yt-dlp",
             "--no-warnings",
+            *cookies_args,
             "--format",
             f"best[ext={video_config.get('formato_preferido', 'mp4')}]/best",
             "--output",
@@ -90,6 +93,7 @@ def construir_comando_yt_dlp(
         cmd = [
             "yt-dlp",
             "--no-warnings",
+            *cookies_args,
             "--extract-audio",
             "--audio-format",
             video_config.get("formato_audio", "mp3"),
@@ -112,6 +116,7 @@ def construir_comando_yt_dlp(
         cmd = [
             "yt-dlp",
             "--no-warnings",
+            *cookies_args,
             "--write-subs",
             "--write-auto-subs",
             "--sub-langs",
@@ -130,6 +135,7 @@ def construir_comando_yt_dlp(
         cmd = [
             "yt-dlp",
             "--no-warnings",
+            *cookies_args,
             "--format",
             f"best[ext={video_config.get('formato_preferido', 'mp4')}]/best",
             "--write-subs",
@@ -151,6 +157,7 @@ def ejecutar_descarga(
     nombre: Optional[str],
     config: Dict[str, Any],
     logger: logging.Logger,
+    cookies: Optional[str] = None,
 ) -> bool:
     """
     Ejecutar la descarga de una grabacion de Zoom.
@@ -185,7 +192,7 @@ def ejecutar_descarga(
     crear_directorios(config)
 
     cmd, ruta_salida, tipo_archivos = construir_comando_yt_dlp(
-        url, tipo, nombre_archivo, config
+        url, tipo, nombre_archivo, config, cookies
     )
 
     if not cmd:
@@ -327,6 +334,12 @@ Ejemplos:
 
     parser.add_argument("--verbose", action="store_true", help="Modo verboso (debug)")
 
+    parser.add_argument(
+        "--cookies",
+        default=None,
+        help="Ruta a archivo de cookies en formato Netscape (cookies.txt)",
+    )
+
     return parser.parse_args()
 
 
@@ -344,8 +357,8 @@ def menu_interactivo() -> tuple:
     if not url:
         return "", "", ""
 
-    if not url.startswith("https://zoom.us/rec/"):
-        print("Error: La URL debe ser de Zoom (https://zoom.us/rec/...)")
+    if "/rec/" not in url or "zoom.us" not in url:
+        print("Error: La URL debe ser de Zoom (https://...zoom.us/rec/...)")
         return "", "", ""
 
     print("\nTipo de descarga:")
@@ -390,7 +403,7 @@ def main() -> None:
             print("URL requerida")
             sys.exit(1)
 
-    exito = ejecutar_descarga(url, tipo, nombre, config, logger)
+    exito = ejecutar_descarga(url, tipo, nombre, config, logger, args.cookies)
 
     if exito:
         logger.info("Descarga completada exitosamente")

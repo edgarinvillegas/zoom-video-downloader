@@ -226,7 +226,7 @@ def extraer_id_video(zoom_url: str) -> Optional[str]:
     Returns:
         ID de la grabacion o None si no se encuentra
     """
-    match = re.search(r"/rec/play/([^?]+)", zoom_url)
+    match = re.search(r"/rec/(?:play|share)/([^?]+)", zoom_url)
     return match.group(1) if match else None
 
 
@@ -240,7 +240,9 @@ def validar_url_zoom(url: str) -> Tuple[bool, Optional[str]]:
     Returns:
         Tupla (es_valida, id_video)
     """
-    if not url.startswith("https://zoom.us/rec/"):
+    parsed = urlparse(url)
+    if not (parsed.scheme == "https" and parsed.netloc.endswith(".zoom.us") or
+            parsed.netloc == "zoom.us") or "/rec/" not in parsed.path:
         return False, None
 
     video_id = extraer_id_video(url)

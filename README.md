@@ -27,14 +27,15 @@ Herramienta mejorada para descargar grabaciones de Zoom en diferentes formatos: 
 ```bash
 git clone <tu-repositorio>
 cd zoom-video-downloader
-pip install -e .
+python3 -m venv .venv
+.venv/bin/pip install -e .
 chmod +x start.sh
 ```
 
 O con dependencias de desarrollo:
 
 ```bash
-pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev]"
 ```
 
 ## Uso
@@ -56,7 +57,7 @@ Menu interactivo con opciones:
 ### Descarga individual (linea de comandos)
 
 ```bash
-python3 simple_zoom_downloader.py <URL> [tipo] [nombre]
+.venv/bin/python3 simple_zoom_downloader.py <URL> [tipo] [nombre] [--cookies <ruta>]
 ```
 
 Tipos disponibles:
@@ -65,12 +66,30 @@ Tipos disponibles:
 - `transcript` - Solo transcripcion SRT/VTT
 - `all` - Todo (video + audio + transcripcion)
 
+Argumentos disponibles:
+- `--cookies`: Ruta a archivo de cookies en formato Netscape (necesario para grabaciones protegidas por login)
+- `--config`: Archivo de configuracion (default: config.yaml)
+- `--verbose`: Modo verboso (debug)
+
 Ejemplos:
 ```bash
-python3 simple_zoom_downloader.py "https://zoom.us/rec/play/..." video
-python3 simple_zoom_downloader.py "https://zoom.us/rec/play/..." all "mi_clase"
-python3 simple_zoom_downloader.py "https://zoom.us/rec/play/..." transcript --verbose
+# Grabacion publica
+.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video
+.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/share/..." video
+
+# Con nombre personalizado
+.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video "clase_01"
+
+# Grabacion protegida por login (requiere cookies del navegador)
+.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video --cookies "cookies/cookies.txt"
+
+# Descargar todo (video + audio + transcripcion) con cookies
+.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." all --cookies "cookies/cookies.txt"
 ```
+
+> **Nota sobre cookies:** Si la grabacion requiere estar autenticado en Zoom, exporta las cookies
+> desde tu navegador (con una extension como "Get cookies.txt LOCALLY") mientras tienes la sesion
+> de Zoom abierta. Guarda el archivo .txt en la carpeta `cookies/` y usa `--cookies`.
 
 ### Descarga masiva
 
@@ -189,6 +208,13 @@ python3 -m pytest tests/ -v
 ```
 
 ## Registro de cambios
+
+### Version 2.0.1
+
+- Soporte para URLs de subdominios de Zoom (`us06web.zoom.us`, etc.)
+- Soporte para URLs de tipo `/rec/share/` ademas de `/rec/play/`
+- Nuevo argumento `--cookies` para grabaciones protegidas por login
+- Instalacion via `.venv` recomendada
 
 ### Version 2.0.0
 

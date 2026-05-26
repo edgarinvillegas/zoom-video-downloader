@@ -203,8 +203,8 @@ class ZoomDownloaderInterface:
             print("URL no valida")
             return
 
-        if not url.startswith("https://zoom.us/rec/"):
-            print("Error: La URL debe ser de Zoom (https://zoom.us/rec/)")
+        if "/rec/" not in url or "zoom.us" not in url:
+            print("Error: La URL debe ser de Zoom (https://...zoom.us/rec/...)")
             return
 
         print("\nTIPO DE DESCARGA:")
