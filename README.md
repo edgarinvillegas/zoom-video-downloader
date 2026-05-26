@@ -28,15 +28,18 @@ Herramienta mejorada para descargar grabaciones de Zoom en diferentes formatos: 
 git clone <tu-repositorio>
 cd zoom-video-downloader
 python3 -m venv .venv
-.venv/bin/pip install -e .
+source .venv/bin/activate
+pip install -e .
 chmod +x start.sh
 ```
 
 O con dependencias de desarrollo:
 
 ```bash
-.venv/bin/pip install -e ".[dev]"
+pip install -e ".[dev]"
 ```
+
+> **Nota:** Activa el entorno virtual con `source .venv/bin/activate` antes de ejecutar cualquier comando. El prompt cambiara a `(.venv)` cuando este activo.
 
 ## Uso
 
@@ -57,7 +60,7 @@ Menu interactivo con opciones:
 ### Descarga individual (linea de comandos)
 
 ```bash
-.venv/bin/python3 simple_zoom_downloader.py <URL> [tipo] [nombre] [--cookies <ruta>]
+python3 simple_zoom_downloader.py <URL> [tipo] [nombre] [--cookies <ruta>]
 ```
 
 Tipos disponibles:
@@ -74,17 +77,17 @@ Argumentos disponibles:
 Ejemplos:
 ```bash
 # Grabacion publica
-.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video
-.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/share/..." video
+python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video
+python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/share/..." video
 
 # Con nombre personalizado
-.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video "clase_01"
+python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video "clase_01"
 
 # Grabacion protegida por login (requiere cookies del navegador)
-.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video --cookies "cookies/cookies.txt"
+python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." video --cookies "cookies/cookies.txt"
 
 # Descargar todo (video + audio + transcripcion) con cookies
-.venv/bin/python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." all --cookies "cookies/cookies.txt"
+python3 simple_zoom_downloader.py "https://us06web.zoom.us/rec/play/..." all --cookies "cookies/cookies.txt"
 ```
 
 > **Nota sobre cookies:** Si la grabacion requiere estar autenticado en Zoom, exporta las cookies
